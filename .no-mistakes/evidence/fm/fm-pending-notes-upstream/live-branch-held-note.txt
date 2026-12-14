@@ -1,0 +1,6 @@
+$ bin/fm-inbox.sh note "merge https://example.test/pr/7"
+queued 1797211843-oK8c2o
+$ bin/fm-wake-grant.sh activate <pid> note-held && bin/fm-wake-grant.sh publish note-held 1
+
+$ bin/fm-wake-drain.sh   # main drain while the branch holds the note row: must NOT list it as pending
+WAKE ROWS HELD BY SUPERVISION BRANCH: 1 queued row(s) (1) are granted to the live supervision branch, which presents and acknowledges them.

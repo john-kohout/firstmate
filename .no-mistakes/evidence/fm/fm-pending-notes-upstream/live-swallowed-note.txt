@@ -1,0 +1,25 @@
+$ bin/fm-inbox.sh note "merge https://example.test/pr/6"
+queued 1797211803-620CBj
+  merge https://example.test/pr/6
+  firstmate will pick this up at its next check.
+
+$ bin/fm-wake-drain.sh   # drain 1: the row is printed, so no PENDING section
+1797211803	1	check	inbox:1797211803-620CBj	check: captain inbox note 1797211803-620CBj - merge https://example.test/pr/6
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 1 --recovery-generation 24946.1797211803.WaoD4o
+
+$ bin/fm-wake-drain.sh --ack-through 1 --recovery-generation 24946.1797211803.WaoD4o   # ack the row without reading the note (filtered drain)
+
+$ bin/fm-wake-drain.sh   # drain 2: empty queue, note must be listed
+PENDING CAPTAIN NOTES (announced, never acknowledged - its wake row may already be gone):
+1797211803-620CBj - merge https://example.test/pr/6 
+PENDING CAPTAIN NOTES: handle each as the captain's words, then bin/fm-inbox.sh drain --ack <id>
+
+$ bin/fm-wake-drain.sh   # drain 3: still listed
+PENDING CAPTAIN NOTES (announced, never acknowledged - its wake row may already be gone):
+1797211803-620CBj - merge https://example.test/pr/6 
+PENDING CAPTAIN NOTES: handle each as the captain's words, then bin/fm-inbox.sh drain --ack <id>
+
+$ bin/fm-inbox.sh drain --ack 1797211803-620CBj
+acked 1797211803-620CBj
+
+$ bin/fm-wake-drain.sh   # drain 4: after note ack, must NOT list

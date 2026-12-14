@@ -1,0 +1,22 @@
+### bin under test: {run-worktree}/bin
+$ fm_wake_append signal t1:closed "signal: t1 watcher closed"   # via bin/fm-wake-lib.sh
+$ bin/fm-inbox.sh note "merge https://example.test/pr/9 now"
+queued 1797211830-N1byr1
+
+$ bin/fm-wake-drain.sh | grep -E "t1|WAKE_ACK"   # filtered drain
+1797211830	1	signal	t1:closed	signal: t1 watcher closed
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 2 --recovery-generation 49295.1797211830.8baSis
+
+$ bin/fm-wake-drain.sh --ack-through 2 --recovery-generation 49295.1797211830.8baSis
+
+$ fm_wake_append signal t2:closed ...   # another wake arrives, so next drain takes the non-empty-queue path
+$ bin/fm-wake-drain.sh   # unfiltered drain
+1797211831	3	signal	t2:closed	signal: t2 watcher closed
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 3 --recovery-generation 50710.1797211831.Qgnlzy
+PENDING CAPTAIN NOTES (announced, never acknowledged - its wake row may already be gone):
+1797211830-N1byr1 - merge https://example.test/pr/9 now 
+PENDING CAPTAIN NOTES: handle each as the captain's words, then bin/fm-inbox.sh drain --ack <id>
+
+$ bin/fm-inbox.sh list
+1797211830-N1byr1
+    merge https://example.test/pr/9 now

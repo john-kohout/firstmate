@@ -1,0 +1,19 @@
+### bin under test: /tmp/fm-base-bin/bin
+$ fm_wake_append signal t1:closed "signal: t1 watcher closed"   # via bin/fm-wake-lib.sh
+$ bin/fm-inbox.sh note "merge https://example.test/pr/9 now"
+queued 1797211832-iTObcd
+
+$ bin/fm-wake-drain.sh | grep -E "t1|WAKE_ACK"   # filtered drain
+1797211831	1	signal	t1:closed	signal: t1 watcher closed
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 2 --recovery-generation 51664.1797211832.SxCrzT
+
+$ bin/fm-wake-drain.sh --ack-through 2 --recovery-generation 51664.1797211832.SxCrzT
+
+$ fm_wake_append signal t2:closed ...   # another wake arrives, so next drain takes the non-empty-queue path
+$ bin/fm-wake-drain.sh   # unfiltered drain
+1797211833	3	signal	t2:closed	signal: t2 watcher closed
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 3 --recovery-generation 53755.1797211833.mN0qtu
+
+$ bin/fm-inbox.sh list
+1797211832-iTObcd
+    merge https://example.test/pr/9 now
